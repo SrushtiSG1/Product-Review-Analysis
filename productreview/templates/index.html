@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCompare - Compare Products Across Top E-commerce Sites</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0b1120 0%, #050816 100%);
+            color: #E5E7EB;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3B82F6 0%, #22C55E 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .navbar-links a {
+            color: #9CA3AF;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .navbar-links a:hover {
+            color: #3B82F6;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            text-align: center;
+            padding: 4rem 20px 3rem;
+        }
+
+        .hero-title {
+            font-size: 40px;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #3B82F6 0%, #22C55E 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: #9CA3AF;
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Search Box */
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 24px;
+            font-size: 16px;
+            background: rgba(17, 24, 39, 0.8);
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            color: #E5E7EB;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 3rem auto;
+            max-width: 800px;
+        }
+
+        .stat-card {
+            background: rgba(17, 24, 39, 0.6);
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #3B82F6;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #9CA3AF;
+            font-size: 14px;
+        }
+
+        /* Product Cards */
+        .product-card {
+            background: rgba(17, 24, 39, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 20px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #3B82F6, #22C55E);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+
+        .product-card:hover::before {
+            opacity: 1;
+        }
+        .product-image { flex: 0 0 150px; }
+        .product-image img {
+            width: 100%;
+            height: 150px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: rgba(31, 41, 55, 0.5);
+        }
+
+        .product-info { flex: 1; }
+
+        .product-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #F3F4F6;
+        }
+
+        .product-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #22C55E;
+            margin-bottom: 10px;
+        }
+
+        .product-description {
+            color: #9CA3AF;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .product-source {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(59, 130, 246, 0.1);
+            color: #3B82F6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .site-badge-amazon { background: rgba(255, 153, 0, 0.1); color: #FF9900; border-color: rgba(255, 153, 0, 0.3); }
+        .site-badge-flipkart { background: rgba(40, 116, 240, 0.1); color: #2874F0; border-color: rgba(40, 116, 240, 0.3); }
+        .site-badge-google { background: rgba(59, 130, 246, 0.1); color: #3B82F6; border-color: rgba(59, 130, 246, 0.3); }
+
+        .loading { display: none; text-align: center; padding: 20px; color: #3B82F6; }
+        .error { color: #FCA5A5; background: rgba(239, 68, 68, 0.1); padding: 12px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .success { color: #86EFAC; background: rgba(34, 197, 94, 0.1); padding: 12px; border-radius: 8px; border: 1px solid rgba(34, 197, 94, 0.3); }
+
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            background: rgba(17, 24, 39, 0.6);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .comparison-table th {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3B82F6;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .comparison-table td {
+            color: #E5E7EB;
+        }
+
+        .best-choice {
+            background: rgba(34, 197, 94, 0.1) !important;
+            border-left: 3px solid #22C55E;
+        }
+
+        .good-choice {
+            background: rgba(59, 130, 246, 0.05) !important;
+        }
+
+        .rating-badge {
+            background: rgba(251, 191, 36, 0.2);
+            color: #FCD34D;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .reviews-badge {
+            background: rgba(107, 114, 128, 0.2);
+            color: #9CA3AF;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(107, 114, 128, 0.3);
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(2, 6, 23, 0.95);
+            border-top: 1px solid rgba(59, 130, 246, 0.1);
+            padding: 3rem 0 1.5rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            color: #F3F4F6;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: #9CA3AF;
+            font-size: 14px;
+            line-height: 1.8;
+            text-decoration: none;
+            display: block;
+        }
+
+        .footer-section a:hover {
+            color: #3B82F6;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(59, 130, 246, 0.1);
+            color: #6B7280;
+            font-size: 14px;
+        }
+
+        .features-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .feature-card {
+            background: rgba(17, 24, 39, 0.6);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #F3F4F6;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-desc {
+            color: #9CA3AF;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="container">
+        <div class="navbar-brand">SmartCompare</div>
+        <ul class="navbar-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#about">About</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <h1 class="hero-title">Compare Products. Save Money. Shop Smart.</h1>
+        <p class="hero-subtitle">Find the best deals across Amazon, Flipkart, Google Shopping and more. AI-powered comparison with real reviews.</p>
+        
+        <div class="search-box">
+            <div class="search-input-wrapper">
+                <input type="text" id="query" class="search-input" placeholder="Search for any product..." required>
+            </div>
+            <button onclick="searchProducts()" class="search-btn">🔍 Search & Compare Now</button>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section container">
+    <div class="stat-card">
+        <div class="stat-number">5+</div>
+        <div class="stat-label">Shopping Sites</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">1000+</div>
+        <div class="stat-label">Products Compared</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Free & Fast</div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="container">
+    <div class="features-section">
+        <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <div class="feature-title">Instant Comparison</div>
+            <div class="feature-desc">Compare prices and reviews across multiple sites in seconds</div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <div class="feature-title">Smart Filtering</div>
+            <div class="feature-desc">AI-powered filtering removes accessories and irrelevant results</div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">⭐</div>
+            <div class="feature-title">Real Reviews</div>
+            <div class="feature-desc">See genuine customer ratings and review summaries</div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💰</div>
+            <div class="feature-title">Best Deals</div>
+            <div class="feature-desc">Automatically ranked by value, ratings, and site trust</div>
+        </div>
+    </div>
+</section>
+
+    <div id="loading" class="loading">🔄 Searching for products...</div>
+    <div id="message"></div>
+    <div id="results" class="container"></div>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>SmartCompare</h3>
+                <p>Compare products across top e-commerce sites and make informed buying decisions.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Features</h3>
+                <a href="#">Multi-site Comparison</a>
+                <a href="#">Real-time Pricing</a>
+                <a href="#">Review Analysis</a>
+                <a href="#">Smart Recommendations</a>
+            </div>
+            <div class="footer-section">
+                <h3>Supported Sites</h3>
+                <a href="#">Amazon</a>
+                <a href="#">Flipkart</a>
+                <a href="#">Google Shopping</a>
+                <a href="#">Walmart</a>
+            </div>
+            <div class="footer-section">
+                <h3>Legal</h3>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Disclaimer</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>Powered by SerpAPI & SQLite | &copy; 2024 SmartCompare. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+
+/* ------------------------------------------------------------
+   URL FIX FUNCTION — ADDED
+------------------------------------------------------------ */
+function toFullURL(url) {
+    if (!url) return "#";
+    url = url.trim();
+    if (url.startsWith("http://") || url.startsWith("https://")) return url;
+    return "https://" + url;
+}
+
+/* ------------------------------------------------------------
+    SHOW MESSAGES
+------------------------------------------------------------ */
+function showMessage(message, type) {
+    document.getElementById("message").innerHTML = `<div class="${type}">${message}</div>`;
+}
+
+/* ------------------------------------------------------------
+    PARSE REVIEWS
+------------------------------------------------------------ */
+function parseReviews(reviewsText) {
+    if (!reviewsText) return [];
+    try {
+        const reviews = [];
+        const lines = reviewsText.split("\n");
+
+        for (let line of lines) {
+            line = line.trim();
+            if (!line) continue;
+
+            const parts = line.split(":");
+            if (parts.length < 2) continue;
+
+            reviews.push({
+                author: "User",
+                rating: "",
+                text: parts.slice(1).join(":"),
+                date: new Date().toLocaleDateString()
+            });
+        }
+
+        return reviews;
+    } catch {
+        return [];
+    }
+}
+
+/* ------------------------------------------------------------
+    EXTRACT RATING AND REVIEW COUNT
+------------------------------------------------------------ */
+function extractReviewData(reviewsText) {
+    let rating = 0;
+    let reviewCount = 0;
+    
+    if (!reviewsText || reviewsText === 'No reviews summary available') {
+        return { rating: 0, reviewCount: 0 };
+    }
+    
+    // Extract rating (e.g., "Rating: 4.7/5")
+    const ratingMatch = reviewsText.match(/Rating:\s*([0-9.]+)/i);
+    if (ratingMatch) {
+        rating = parseFloat(ratingMatch[1]);
+    }
+    
+    // Extract review count (e.g., "Total Reviews: 1234" or "Total Reviews: 1.2K")
+    const countMatch = reviewsText.match(/Total Reviews:\s*([0-9,.KkMm]+)/i);
+    if (countMatch) {
+        let count = countMatch[1];
+        if (count.toLowerCase().includes('k')) {
+            reviewCount = parseFloat(count) * 1000;
+        } else if (count.toLowerCase().includes('m')) {
+            reviewCount = parseFloat(count) * 1000000;
+        } else {
+            reviewCount = parseInt(count.replace(/,/g, ''));
+        }
+    }
+    
+    return { rating, reviewCount };
+}
+
+/* ------------------------------------------------------------
+    ANALYSIS
+------------------------------------------------------------ */
+function analyzeProductData(product) {
+    const reviewData = extractReviewData(product.reviews);
+    let avgRating = reviewData.rating;
+    let reviewCount = reviewData.reviewCount;
+    let priceScore = 0;
+
+    const priceMatch = (product.price || "").match(/[₹$]([0-9,]+\.?\d*)/);
+    if (priceMatch) priceScore = Math.max(0, 100 - (parseFloat(priceMatch[1].replace(/,/g, '')) / 100));
+
+    const site = (product.site_source || "").toLowerCase();
+    let trust = 50;
+    if (site.includes("amazon")) trust = 90;
+    if (site.includes("bestbuy")) trust = 85;
+    if (site.includes("walmart")) trust = 80;
+    if (site.includes("flipkart")) trust = 80;
+    if (site.includes("ebay")) trust = 70;
+
+    const score =
+        (avgRating * 20 * 0.4) +
+        (Math.min(reviewCount, 1000) / 10 * 0.3) +
+        (priceScore * 0.2) +
+        (trust * 0.1);
+
+    return { avgRating, reviewCount, priceScore, trust, score };
+}
+
+/* ------------------------------------------------------------
+    RECOMMENDATION
+------------------------------------------------------------ */
+function generateRecommendation(products) {
+    const list = products.map(p => ({
+        ...p,
+        analysis: analyzeProductData(p),
+    })).sort((a, b) => b.analysis.score - a.analysis.score);
+
+    return {
+        best: list[0],
+        all: list
+    };
+}
+
+/* ------------------------------------------------------------
+    DISPLAY PRODUCTS (URL FIX APPLIED)
+------------------------------------------------------------ */
+function displayProducts(products) {
+    const results = document.getElementById("results");
+    if (!products.length) {
+        results.innerHTML = "<p style='text-align: center; color: #9CA3AF; padding: 3rem;'>No products found. Try a different search term.</p>";
+        return;
+    }
+
+    const rec = generateRecommendation(products);
+    let html = `<h2 style="font-size: 32px; font-weight: 700; color: #F3F4F6; margin: 2rem 0 1.5rem; text-align: center;">Found ${products.length} Products</h2>`;
+
+    /* Comparison Table */
+    html += `
+        <div class="site-comparison" style="margin-bottom: 3rem;">
+        <h3 style="font-size: 24px; font-weight: 600; color: #3B82F6; margin-bottom: 1.5rem;">Price Comparison</h3>
+        <table class="comparison-table">
+            <thead><tr>
+                <th>Site</th><th>Rating</th><th>Reviews</th><th>Price</th><th>Score</th><th>Status</th>
+            </tr></thead><tbody>
+    `;
+
+    rec.all.forEach((p, idx) => {
+        const a = p.analysis;
+        const siteClass = p.site_source.toLowerCase().includes('amazon') ? 'site-badge-amazon' : 
+                         p.site_source.toLowerCase().includes('flipkart') ? 'site-badge-flipkart' : 'site-badge-google';
+
+        html += `
+            <tr class="${idx === 0 ? 'best-choice' : a.score > 70 ? 'good-choice' : ''}">
+                <td>
+                    <a href="${p.product_url || toFullURL(p.site_source)}" target="_blank" rel="noopener noreferrer" style="color: #3B82F6; text-decoration: none;">
+                        <span class="product-source ${siteClass}" style="display: inline-block;">${p.site_source}</span>
+                    </a>
+                </td>
+                <td>${a.avgRating ? `<span class="rating-badge">⭐ ${a.avgRating}/5</span>` : "N/A"}</td>
+                <td>${a.reviewCount || "N/A"}</td>
+                <td style="font-weight: 600; color: #22C55E;">${p.price || "N/A"}</td>
+                <td><span style="color: ${idx === 0 ? '#22C55E' : '#3B82F6'};">${Math.round(a.score)}/100</span></td>
+                <td>${idx === 0 ? "<span style='color: #22C55E; font-weight: 600;'>🏆 Best Deal</span>" : "<span style='color: #9CA3AF;'>Good</span>"}</td>
+            </tr>
+        `;
+    });
+
+    html += "</tbody></table></div>";
+
+    /* Product Cards */
+    html += `<h3 style="font-size: 24px; font-weight: 600; color: #F3F4F6; margin: 2rem 0 1.5rem;">Product Details</h3>`;
+    
+    products.forEach(p => {
+        const reviews = parseReviews(p.latest_reviews);
+        const productLink = p.product_url || toFullURL(p.site_source);
+        const hasValidLink = productLink && productLink !== '#' && productLink !== toFullURL('');
+        const siteClass = p.site_source.toLowerCase().includes('amazon') ? 'site-badge-amazon' : 
+                         p.site_source.toLowerCase().includes('flipkart') ? 'site-badge-flipkart' : 'site-badge-google';
+
+        html += `
+            <div class="product-card" ${hasValidLink ? `onclick="window.open('${productLink}', '_blank')" style="cursor: pointer;"` : ''}>
+                <div class="product-image">
+                    ${p.image_url
+                        ? `<img src="${p.image_url}" alt="${p.product_name}">`
+                        : `<div class="no-image" style="display: flex; align-items: center; justify-content: center; height: 150px; color: #6B7280;">No Image</div>`}
+                </div>
+
+                <div class="product-info">
+                    <div class="product-name">${p.product_name}</div>
+                    <div class="product-price">${p.price || "Price not available"}</div>
+                    <div class="product-description">${p.description || "No description available"}</div>
+
+                    <div style="margin-top: 12px;">
+                        <span class="product-source ${siteClass}">Available on: ${p.site_source}</span>
+                    </div>
+                    
+                    ${p.reviews && p.reviews !== 'No reviews summary available' ? `
+                    <div style="margin-top: 12px; padding: 10px; background: rgba(59, 130, 246, 0.05); border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.1);">
+                        <strong style="color: #3B82F6; font-size: 13px;">⭐ Reviews:</strong> <span style="color: #E5E7EB; font-size: 13px;">${p.reviews}</span>
+                    </div>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+    });
+
+    results.innerHTML = html;
+}
+
+/* ------------------------------------------------------------
+    API CALLS
+------------------------------------------------------------ */
+
+async function searchProducts() {
+    const query = document.getElementById("query").value;
+
+    if (!query) return showMessage("Enter product name", "error");
+
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("results").innerHTML = "";
+
+    const fd = new FormData();
+    fd.append("query", query);
+    fd.append("sites", "");
+
+    const r = await fetch("/search", { method: "POST", body: fd });
+    const data = await r.json();
+
+    if (data.success) {
+        showMessage(`Found ${data.count} products`, "success");
+        displayProducts(data.products);
+    } else {
+        showMessage(data.error, "error");
+    }
+
+    document.getElementById("loading").style.display = "none";
+}
+
+async function searchDatabase() {
+    const query = document.getElementById("query").value;
+
+    if (!query) return showMessage("Enter product name", "error");
+
+    const fd = new FormData();
+    fd.append("query", query);
+
+    const r = await fetch("/search-db", { method: "POST", body: fd });
+    const data = await r.json();
+
+    if (data.success) showMessage(`Found ${data.count} products`, "success"), displayProducts(data.products);
+    else showMessage(data.error, "error");
+}
+
+async function getAllProducts() {
+    const r = await fetch("/products");
+    const data = await r.json();
+    if (data.success) displayProducts(data.products);
+}
+
+async function testAPI() {
+    const r = await fetch("/test-api");
+    const data = await r.json();
+    showMessage(data.success ? "API OK" : "API Error", data.success ? "success" : "error");
+}
+
+async function debugSearch() {
+    const r = await fetch("/debug-search");
+    const data = await r.json();
+    if (data.success) displayProducts(data.products);
+}
+
+</script>
+
+</body>
+</html>
