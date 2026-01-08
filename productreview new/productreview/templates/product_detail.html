@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product[1] }} - Product Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .product-image {
+            max-height: 400px;
+            object-fit: contain;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        .rating-stars {
+            color: #ffc107;
+        }
+        .price-tag {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #198754;
+        }
+        .site-badge {
+            font-size: 0.9rem;
+        }
+        .review-card {
+            border-left: 4px solid #0d6efd;
+            background-color: #f8f9fa;
+        }
+        .review-rating {
+            color: #ffc107;
+        }
+        .back-btn {
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            transform: translateX(-5px);
+        }
+        .product-info-card {
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: none;
+            border-radius: 15px;
+        }
+        .reviews-section {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">Product Scraper</a>
+            <div class="navbar-nav ms-auto">
+                <a href="/products?search_query={{ request.args.get('search_query', '') }}" class="btn btn-outline-light btn-sm back-btn">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Results
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item"><a href="/products?search_query={{ request.args.get('search_query', '') }}">Search Results</a></li>
+                <li class="breadcrumb-item active">{{ product[1][:30] }}{% if product[1]|length > 30 %}...{% endif %}</li>
+            </ol>
+        </nav>
+
+        <div class="row">
+            <!-- Product Image -->
+            <div class="col-md-6 mb-4">
+                <div class="card product-info-card h-100">
+                    <div class="card-body text-center">
+                        {% if product[8] and product[8] != "" %}
+                            <img src="{{ product[8] }}" class="img-fluid product-image" alt="{{ product[1] }}">
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center h-100">
+                                <div class="text-center">
+                                    <i class="fas fa-image fa-5x text-muted mb-3"></i>
+                                    <p class="text-muted">No Image Available</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Details -->
+            <div class="col-md-6 mb-4">
+                <div class="card product-info-card h-100">
+                    <div class="card-body">
+                        <!-- Site Badge -->
+                        <div class="mb-3">
+                            <span class="badge site-badge 
+                                {% if product[4] == 'Amazon' %}bg-success
+                                {% elif product[4] == 'Flipkart' %}bg-info
+                                {% elif product[4] == 'eBay' %}bg-warning text-dark
+                                {% else %}bg-secondary{% endif %}">
+                                <i class="fas fa-store me-1"></i>{{ product[4] }}
+                            </span>
+                        </div>
+
+                        <!-- Product Name -->
+                        <h1 class="h2 mb-3">{{ product[1] }}</h1>
+
+                        <!-- Rating -->
+                        {% if product[7] and product[7] > 0 %}
+                        <div class="mb-3">
+                            <div class="rating-stars mb-1">
+                                {% for i in range(5) %}
+                                    {% if i < product[7] %}
+                                        <i class="fas fa-star"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <span class="ms-2 text-muted">{{ "%.1f"|format(product[7]) }}/5</span>
+                            </div>
+                            {% if product[6] and product[6] > 0 %}
+                                <small class="text-muted">{{ product[6] }} review{% if product[6] > 1 %}s{% endif %}</small>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <div class="mb-3">
+                            <span class="text-muted"><i class="far fa-star"></i> No ratings yet</span>
+                        </div>
+                        {% endif %}
+
+                        <!-- Price -->
+                        <div class="mb-4">
+                            <span class="price-tag">${{ "%.2f"|format(product[3]) if product[3] else "0.00" }}</span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <h5 class="mb-3"><i class="fas fa-info-circle me-2 text-primary"></i>Description</h5>
+                            <p class="text-muted">{{ product[2] if product[2] else "No description available." }}</p>
+                        </div>
+
+                        <!-- Product URL -->
+                        {% if product[5] %}
+                        <div class="mb-4">
+                            <a href="{{ product[5] }}" target="_blank" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-external-link-alt me-2"></i>View on {{ product[4] }}
+                            </a>
+                            <small class="text-muted d-block mt-2">This will open the product page on {{ product[4] }} in a new tab.</small>
+                        </div>
+                        {% endif %}
+
+                        <!-- Additional Info -->
+                        <div class="row text-muted small">
+                            <div class="col-6">
+                                <i class="fas fa-database me-1"></i>
+                                <strong>ID:</strong> {{ product[0] }}
+                            </div>
+                            <div class="col-6 text-end">
+                                <i class="fas fa-calendar me-1"></i>
+                                <strong>Added:</strong> {{ product[9][:10] if product[9] else 'N/A' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+<!-- Reviews Section - Only show if reviews exist -->
+{% if reviews %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card reviews-section">
+            <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">
+                    <i class="fas fa-comments me-2 text-primary"></i>
+                    Customer Reviews
+                    <span class="badge bg-primary ms-2">{{ reviews|length }} review{% if reviews|length > 1 %}s{% endif %}</span>
+                </h3>
+                <div class="text-muted small">
+                    Sorted by most helpful
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Reviews Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <span class="h2 text-warning mb-0">{{ "%.1f"|format(product[7]) if product[7] else "0.0" }}</span>
+                                <span class="text-muted">/5</span>
+                            </div>
+                            <div>
+                                <div class="rating-stars mb-1">
+                                    {% for i in range(5) %}
+                                        {% if i < (product[7] or 0) %}
+                                            <i class="fas fa-star"></i>
+                                        {% else %}
+                                            <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <div class="text-muted">
+                                    Based on {{ reviews|length }} review{% if reviews|length > 1 %}s{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        {% if product[6] and product[6] > reviews|length %}
+                        <div class="text-end">
+                            <small class="text-muted">
+                                {{ product[6] - reviews|length }} more reviews available on {{ product[4] }}
+                            </small>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Individual Reviews -->
+                <div class="reviews-list">
+                    {% for review in reviews %}
+                    <div class="card review-card mb-3">
+                        <div class="card-body">
+                            <!-- Review Header -->
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <h6 class="mb-0 me-2">
+                                            <i class="fas fa-user me-1 text-muted"></i>
+                                            {{ review[2] if review[2] else 'Anonymous' }}
+                                        </h6>
+                                        {% if review[3] and review[3] > 0 %}
+                                        <div class="review-rating small">
+                                            {% for i in range(5) %}
+                                                {% if i < review[3] %}
+                                                    <i class="fas fa-star"></i>
+                                                {% else %}
+                                                    <i class="far fa-star"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <span class="text-muted ms-1">{{ review[3] }}/5</span>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    {% if review[5] %}
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        {{ review[5] }}
+                                    </small>
+                                    {% endif %}
+                                </div>
+                                {% if review[6] and review[6] > 0 %}
+                                <div class="text-end">
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-thumbs-up me-1"></i>
+                                        {{ review[6] }} helpful
+                                    </span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Review Comment -->
+                            <div class="mt-3">
+                                <p class="mb-0 review-comment">{{ review[4] if review[4] else 'No comment provided.' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<!-- Optional: Show a minimal message if no reviews but product has review count -->
+{% if product[6] and product[6] > 0 %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-4">
+                <i class="fas fa-comments fa-2x text-muted mb-3"></i>
+                <h5 class="text-muted">Reviews Available on {{ product[4] }}</h5>
+                <p class="text-muted mb-3">This product has {{ product[6] }} review{% if product[6] > 1 %}s{% endif %} on {{ product[4] }}.</p>
+                {% if product[5] %}
+                <a href="{{ product[5] }}" target="_blank" class="btn btn-outline-primary">
+                    <i class="fas fa-external-link-alt me-2"></i>
+                    View Reviews on {{ product[4] }}
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
+        <!-- Action Buttons -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between">
+                    <a href="/products?search_query={{ request.args.get('search_query', '') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Search Results
+                    </a>
+                    <div>
+                        {% if product[5] %}
+                        <a href="{{ product[5] }}" target="_blank" class="btn btn-primary me-2">
+                            <i class="fas fa-shopping-cart me-2"></i>Buy on {{ product[4] }}
+                        </a>
+                        {% endif %}
+                        <a href="/" class="btn btn-outline-primary">
+                            <i class="fas fa-home me-2"></i>New Search
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 Product Scraper. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add smooth scrolling
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add loading state to external links
+            const externalLinks = document.querySelectorAll('a[target="_blank"]');
+            externalLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Opening...';
+                    
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                    }, 2000);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
